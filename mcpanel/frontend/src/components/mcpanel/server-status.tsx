@@ -12,6 +12,7 @@ interface ServerInfo {
   onlinePlayers: number
   version?: string
   modpack?: string
+  startProgress?: { percent: number; label: string }
 }
 
 interface ServerStatusBarProps {
@@ -85,8 +86,24 @@ export function ServerStatusBar({ serverInfo }: ServerStatusBarProps) {
                 )}
               </>
             )}
+            {serverInfo.status === 'starting' && serverInfo.startProgress && (
+              <span className="text-warning text-xs">
+                {serverInfo.startProgress.label} — {serverInfo.startProgress.percent}%
+              </span>
+            )}
           </div>
         </div>
+
+        {serverInfo.status === 'starting' && serverInfo.startProgress && (
+          <div className="mt-3">
+            <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+              <div
+                className="h-full rounded-full bg-warning transition-all duration-700 ease-out"
+                style={{ width: `${serverInfo.startProgress.percent}%` }}
+              />
+            </div>
+          </div>
+        )}
       </CardContent>
     </Card>
   )

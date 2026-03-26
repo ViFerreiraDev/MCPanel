@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Sidebar } from '../components/mcpanel/sidebar'
 import { Header } from '../components/mcpanel/header'
@@ -11,9 +11,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs'
 import { Switch } from '../components/ui/switch'
 import { Slider } from '../components/ui/slider'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select'
-import { AlertTriangle, Save, RotateCcw, Settings } from 'lucide-react'
+import { AlertTriangle, Save, RotateCcw, Settings, Power } from 'lucide-react'
 import { cn } from '../lib/utils'
 import { apiGet, apiPut } from '../lib/api'
+import { toast } from 'sonner'
 
 interface ConfigField {
   key: string; label: string; description: string; type: 'number' | 'string' | 'boolean' | 'select'
@@ -25,7 +26,7 @@ interface ConfigData { values: Record<string, unknown>; schema: ConfigField[]; f
 
 export default function Configs() {
   const queryClient = useQueryClient()
-  const [activeTab, setActiveTab] = useState<string | null>(null)
+  const [activeTab, setActiveTab] = useState<string | null>('__panel')
   const [values, setValues] = useState<Record<string, unknown>>({})
   const [changedFields, setChangedFields] = useState<Set<string>>(new Set())
   const [message, setMessage] = useState({ type: '', text: '' })
@@ -84,6 +85,27 @@ export default function Configs() {
   const hasRestartRequired = configData?.schema.some(f => changedFields.has(f.key) && f.requiresRestart) ?? false
   const restartCount = configData?.schema.filter(f => changedFields.has(f.key) && f.requiresRestart).length ?? 0
 
+  // === Panel settings ===
+  const [autoStart, setAutoStart] = useState(true)
+  const { data: panelSettings } = useQuery({
+    queryKey: ['panel-settings'],
+    queryFn: () => apiGet<Record<string, string>>('/api/settings'),
+  })
+
+  useEffect(() => {
+    if (panelSettings) {
+      setAutoStart(panelSettings.autoStart !== 'false')
+    }
+  }, [panelSettings])
+
+  const saveSettingsMutation = useMutation({
+    mutationFn: (data: Record<string, string>) => apiPut('/api/settings', data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['panel-settings'] })
+      toast.success('Configuração salva')
+    },
+  })
+
   return (
     <div className="min-h-screen bg-background">
       <Sidebar />
@@ -98,10 +120,38 @@ export default function Configs() {
 
           <Tabs value={activeTab ?? undefined} onValueChange={setActiveTab}>
             <TabsList>
+              <TabsTrigger value="__panel">Painel</TabsTrigger>
               {configList?.map(cfg => (
                 <TabsTrigger key={cfg.file} value={cfg.file} disabled={!cfg.exists}>{cfg.file}</TabsTrigger>
               ))}
             </TabsList>
+
+            <TabsContent value="__panel">
+              <Card className="bg-card border-border">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-lg">
+                    <Power className="h-5 w-5 text-muted-foreground" />
+                    Configurações do Painel
+                  </CardTitle>
+                  <CardDescription>Configurações gerais do MCPanel</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <div className="flex items-center justify-between pb-4 border-b border-border">
+                    <div className="space-y-1">
+                      <Label className="text-sm font-medium text-foreground">Auto-iniciar servidor</Label>
+                      <p className="text-xs text-muted-foreground">Inicia o servidor Minecraft automaticamente quando o painel ligar</p>
+                    </div>
+                    <Switch
+                      checked={autoStart}
+                      onCheckedChange={(checked) => {
+                        setAutoStart(checked)
+                        saveSettingsMutation.mutate({ autoStart: String(checked) })
+                      }}
+                    />
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
 
             {activeTab && configData && configData.format === 'properties' && configData.schema.length > 0 && (
               <TabsContent value={activeTab}>

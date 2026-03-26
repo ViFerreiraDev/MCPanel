@@ -18,6 +18,7 @@ interface ServerInfo {
   uptimeSeconds: number
   playerCount: number
   players: string[]
+  startProgress?: { percent: number; label: string }
 }
 
 function formatUptime(seconds: number): string {
@@ -59,14 +60,15 @@ export default function Dashboard() {
   }, [])
 
   const { sendMessage } = useWebSocket('/ws/console', { onMessage: handleMessage })
-  const { system, process: proc, tps } = useMetrics()
+  const { system, process: proc, jvm, tps } = useMetrics()
 
   const handleAction = (action: string) => sendMessage({ type: 'action', data: action })
   const handleSendCommand = (cmd: string) => sendMessage({ type: 'command', data: cmd })
 
+  const heapUsedGb = (jvm.heapUsedMb / 1024).toFixed(1)
+  const heapMaxGb = (jvm.heapMaxMb / 1024).toFixed(1)
   const ramPercent = system.ramTotal > 0 ? (system.ramUsed / system.ramTotal) * 100 : 0
   const diskPercent = system.diskTotal > 0 ? (system.diskUsed / system.diskTotal) * 100 : 0
-  const tpsPercent = tps >= 0 ? (tps / 20) * 100 : 0
   const tpsVariant = tps >= 18 ? 'success' as const : tps >= 15 ? 'warning' as const : 'danger' as const
 
   return (
@@ -88,11 +90,13 @@ export default function Dashboard() {
             maxPlayers: 20,
             onlinePlayers: serverInfo.playerCount,
             modpack: 'ATM10',
+            startProgress: serverInfo.startProgress,
           }} />
 
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
             <MetricsCard title="CPU" value={`${system.cpu}%`} icon={Cpu} percentage={system.cpu} />
-            <MetricsCard title="RAM" value={`${system.ramUsed}/${system.ramTotal} GB`} icon={MemoryStick} percentage={ramPercent} />
+            <MetricsCard title="RAM Sistema" value={`${system.ramUsed}/${system.ramTotal} GB`} icon={MemoryStick} percentage={ramPercent} />
+            <MetricsCard title="Heap JVM" value={`${heapUsedGb}/${heapMaxGb} GB`} subtitle={jvm.gcCount > 0 ? `GC: ${jvm.gcCount}x (${(jvm.gcTimeMs / 1000).toFixed(1)}s)` : undefined} icon={MemoryStick} percentage={jvm.heapPercent} />
             <MetricsCard title="Disco" value={`${system.diskUsed}/${system.diskTotal} GB`} icon={HardDrive} percentage={diskPercent} />
             <MetricsCard title="TPS" value={tps >= 0 ? `${tps}` : 'N/A'} subtitle="Ticks por segundo" icon={Gauge} variant={tps >= 0 ? tpsVariant : 'default'} />
           </div>
@@ -120,12 +124,16 @@ export default function Dashboard() {
                     <span className="text-foreground">{formatUptime(proc.uptimeSeconds)}</span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">RAM</span>
-                    <span className="text-foreground">{proc.ramMb > 1024 ? `${(proc.ramMb / 1024).toFixed(1)} GB` : `${proc.ramMb} MB`}</span>
+                    <span className="text-muted-foreground">Heap</span>
+                    <span className="text-foreground">{heapUsedGb} / {heapMaxGb} GB</span>
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">CPU</span>
                     <span className="text-foreground">{proc.cpuPercent}%</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-muted-foreground">GC</span>
+                    <span className="text-foreground">{jvm.gcCount}x ({(jvm.gcTimeMs / 1000).toFixed(1)}s)</span>
                   </div>
                 </CardContent>
               </Card>

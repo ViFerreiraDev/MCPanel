@@ -1,4 +1,13 @@
+import { useState } from 'react'
 import { Button } from '../ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '../ui/dialog'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -6,7 +15,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '../ui/dropdown-menu'
-import { Play, Square, RotateCcw, User } from 'lucide-react'
+import { Play, Square, RotateCcw, User, OctagonX } from 'lucide-react'
 import { clearToken } from '../../lib/api'
 
 type ServerStatus = 'stopped' | 'starting' | 'running' | 'stopping'
@@ -26,6 +35,7 @@ export function Header({
   onStop,
   onRestart
 }: HeaderProps) {
+  const [showAbortModal, setShowAbortModal] = useState(false)
   const isRunning = serverStatus === 'running'
   const isStarting = serverStatus === 'starting'
   const isStopping = serverStatus === 'stopping'
@@ -76,10 +86,28 @@ export function Header({
             </>
           )}
 
-          {(isStarting || isStopping) && (
+          {isStarting && (
+            <>
+              <Button size="sm" variant="secondary" disabled className="gap-2">
+                <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                Iniciando...
+              </Button>
+              <Button
+                size="sm"
+                variant="destructive"
+                className="gap-2"
+                onClick={() => setShowAbortModal(true)}
+              >
+                <OctagonX className="h-4 w-4" />
+                Abortar
+              </Button>
+            </>
+          )}
+
+          {isStopping && (
             <Button size="sm" variant="secondary" disabled className="gap-2">
               <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-              {isStarting ? 'Iniciando...' : 'Parando...'}
+              Parando...
             </Button>
           )}
         </div>
@@ -99,6 +127,31 @@ export function Header({
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
+
+      <Dialog open={showAbortModal} onOpenChange={setShowAbortModal}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Abortar inicialização?</DialogTitle>
+            <DialogDescription>
+              O servidor está carregando. Tem certeza que deseja forçar o encerramento? Isso pode corromper dados se o mundo estiver sendo carregado.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowAbortModal(false)}>
+              Cancelar
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => {
+                setShowAbortModal(false)
+                onStop?.()
+              }}
+            >
+              Sim, abortar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </header>
   )
 }

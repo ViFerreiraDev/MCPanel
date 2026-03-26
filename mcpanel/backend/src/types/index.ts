@@ -27,6 +27,14 @@ export interface ProcessMetrics {
   uptimeSeconds: number;
 }
 
+export interface JvmMetrics {
+  heapUsedMb: number;
+  heapMaxMb: number;
+  heapPercent: number;
+  gcCount: number;
+  gcTimeMs: number;
+}
+
 export interface PlayerInfo {
   name: string;
 }

@@ -14,6 +14,7 @@ interface ServerInfo {
   uptimeSeconds: number
   playerCount: number
   players: string[]
+  startProgress?: { percent: number; label: string }
 }
 
 export default function Console() {
@@ -54,9 +55,9 @@ export default function Console() {
   const handleSendCommand = (cmd: string) => sendMessage({ type: 'command', data: cmd })
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="h-screen overflow-hidden bg-background">
       <Sidebar serverStatus={serverInfo.status} playerCount={serverInfo.playerCount} />
-      <main className="pl-64">
+      <main className="pl-64 h-full flex flex-col">
         <Header
           title="Console"
           serverStatus={serverInfo.status}
@@ -64,7 +65,7 @@ export default function Console() {
           onStop={() => handleAction('stop')}
           onRestart={() => handleAction('restart')}
         />
-        <div className="p-6 space-y-6">
+        <div className="p-6 space-y-6 flex-1 min-h-0 flex flex-col">
           <ServerStatusBar serverInfo={{
             status: serverInfo.status,
             uptime: serverInfo.uptimeSeconds,
@@ -72,19 +73,20 @@ export default function Console() {
             maxPlayers: 20,
             onlinePlayers: serverInfo.playerCount,
             modpack: 'ATM10',
+            startProgress: serverInfo.startProgress,
           }} />
 
-          <div className="grid gap-6 lg:grid-cols-4">
-            <div className="lg:col-span-3">
+          <div className="grid gap-6 lg:grid-cols-4 flex-1 min-h-0">
+            <div className="lg:col-span-3 min-h-0">
               <Terminal
                 logs={logs}
                 onSendCommand={handleSendCommand}
                 onClear={() => setLogs([])}
-                className="h-[calc(100vh-280px)]"
+                className="h-full"
                 disabled={serverInfo.status !== 'running'}
               />
             </div>
-            <div>
+            <div className="min-h-0 overflow-auto">
               <PlayerList
                 players={serverInfo.players.map(name => ({ name }))}
                 maxPlayers={20}

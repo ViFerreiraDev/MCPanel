@@ -16,6 +16,14 @@ interface ProcessMetrics {
   uptimeSeconds: number
 }
 
+interface JvmMetrics {
+  heapUsedMb: number
+  heapMaxMb: number
+  heapPercent: number
+  gcCount: number
+  gcTimeMs: number
+}
+
 interface PlayerInfo {
   name: string
 }
@@ -23,6 +31,7 @@ interface PlayerInfo {
 export interface AllMetrics {
   system: SystemMetrics
   process: ProcessMetrics
+  jvm: JvmMetrics
   players: PlayerInfo[]
   tps: number
 }
@@ -30,6 +39,7 @@ export interface AllMetrics {
 const DEFAULT_METRICS: AllMetrics = {
   system: { cpu: 0, ramUsed: 0, ramTotal: 0, diskUsed: 0, diskTotal: 0 },
   process: { pid: null, cpuPercent: 0, ramMb: 0, uptimeSeconds: 0 },
+  jvm: { heapUsedMb: 0, heapMaxMb: 0, heapPercent: 0, gcCount: 0, gcTimeMs: 0 },
   players: [],
   tps: -1,
 }

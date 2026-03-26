@@ -3,6 +3,7 @@ import { verifyAuth } from './auth.js';
 import {
   getSystemMetrics,
   getProcessMetrics,
+  getJvmMetrics,
   getPlayers,
   getTps,
 } from './metrics-collector.js';
@@ -20,6 +21,10 @@ export async function metricsRoutesPlugin(fastify: FastifyInstance): Promise<voi
 
   fastify.get('/api/metrics/players', async () => {
     return getPlayers();
+  });
+
+  fastify.get('/api/metrics/jvm', async () => {
+    return getJvmMetrics();
   });
 
   fastify.get('/api/metrics/tps', async () => {

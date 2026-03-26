@@ -56,5 +56,11 @@ export function initDatabase(): Database.Database {
     ).run('0 */6 * * *', 10, 0, 1);
   }
 
+  // Default: auto-start habilitado
+  const autoStartExists = db.prepare("SELECT key FROM settings WHERE key = 'autoStart'").get();
+  if (!autoStartExists) {
+    db.prepare("INSERT INTO settings (key, value) VALUES ('autoStart', 'true')").run();
+  }
+
   return db;
 }

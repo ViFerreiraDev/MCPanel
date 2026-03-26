@@ -5,6 +5,20 @@ import { config } from '../config.js';
 import { parseLogLine } from '../utils/log-parser.js';
 import type { ServerStatus, ServerInfo } from '../types/index.js';
 
+// Fases de boot do NeoForge (ordem de aparição nos logs)
+const BOOT_PHASES: Array<{ regex: RegExp; percent: number; label: string }> = [
+  { regex: /ModLauncher running/, percent: 5, label: 'ModLauncher' },
+  { regex: /ModernFix reached bootstrap/, percent: 15, label: 'Bootstrap' },
+  { regex: /Vanilla bootstrap took/, percent: 25, label: 'Vanilla bootstrap' },
+  { regex: /NeoForge mod loading/, percent: 30, label: 'Carregando mods' },
+  { regex: /Create \d+\.\d+\.\d+ initializing/, percent: 50, label: 'Construindo mods' },
+  { regex: /Modern Industrialization.*setup done/, percent: 60, label: 'Setup dos mods' },
+  { regex: /Starting minecraft server version/, percent: 75, label: 'Iniciando servidor' },
+  { regex: /Preparing level/, percent: 85, label: 'Preparando mundo' },
+  { regex: /Preparing start region/, percent: 90, label: 'Preparando spawn' },
+  { regex: /Done \(\d+[\.,]\d+s\)!/, percent: 100, label: 'Pronto' },
+];
+
 export class ProcessManager extends EventEmitter {
   private process: ChildProcess | null = null;
   private _status: ServerStatus = 'stopped';
@@ -12,6 +26,7 @@ export class ProcessManager extends EventEmitter {
   private startTime: number | null = null;
   private players: Set<string> = new Set();
   private stopTimeout: ReturnType<typeof setTimeout> | null = null;
+  private _startProgress: { percent: number; label: string } = { percent: 0, label: '' };
 
   get status(): ServerStatus {
     return this._status;
@@ -29,6 +44,7 @@ export class ProcessManager extends EventEmitter {
 
     this.setStatus('starting');
     this.players.clear();
+    this._startProgress = { percent: 0, label: 'Iniciando JVM' };
 
     this.process = spawn(config.javaPath, config.javaArgs, {
       cwd: config.serverDir,
@@ -115,7 +131,7 @@ export class ProcessManager extends EventEmitter {
     this.writeToStdin(command);
   }
 
-  getStatus(): ServerInfo {
+  getStatus(): ServerInfo & { startProgress?: { percent: number; label: string } } {
     const uptimeSeconds = this.startTime && this._status !== 'stopped'
       ? Math.floor((Date.now() - this.startTime) / 1000)
       : 0;
@@ -126,6 +142,7 @@ export class ProcessManager extends EventEmitter {
       uptimeSeconds,
       playerCount: this.players.size,
       players: Array.from(this.players),
+      ...(this._status === 'starting' && { startProgress: this._startProgress }),
     };
   }
 
@@ -149,10 +166,22 @@ export class ProcessManager extends EventEmitter {
 
     this.appendLog(trimmed);
 
+    // Detectar progresso de boot
+    if (this._status === 'starting') {
+      for (const phase of BOOT_PHASES) {
+        if (phase.percent > this._startProgress.percent && phase.regex.test(trimmed)) {
+          this._startProgress = { percent: phase.percent, label: phase.label };
+          this.emit('status', { status: this._status });
+          break;
+        }
+      }
+    }
+
     const event = parseLogLine(trimmed);
 
     switch (event.type) {
       case 'server_started':
+        this._startProgress = { percent: 100, label: 'Pronto' };
         this.setStatus('running');
         break;
       case 'server_stopping':

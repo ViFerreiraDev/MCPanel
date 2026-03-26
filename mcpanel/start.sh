@@ -5,24 +5,27 @@
 # ============================================
 
 # Caminho para a PASTA do servidor Minecraft (onde está o server.jar)
-export MCPANEL_SERVER_DIR="/home/minecraft/server"
+export MCPANEL_SERVER_DIR="/home/viniciusferreira_gcp/server-iplan"
 
-# Caminho do Java (se não estiver no PATH, coloque o caminho completo)
+# Caminho do Java
 export MCPANEL_JAVA_PATH="java"
 
-# Argumentos da JVM + jar (separados por espaço)
-export MCPANEL_JAVA_ARGS="-Xmx8G -Xms4G -jar server.jar nogui"
+# Argumentos da JVM (formato NeoForge: @arquivo lê args do arquivo)
+export MCPANEL_JAVA_ARGS="@user_jvm_args.txt @libraries/net/neoforged/neoforge/21.1.219/unix_args.txt nogui"
 
-# Credenciais do painel (MUDE ISSO!)
+# Credenciais do painel
 export MCPANEL_ADMIN_USER="admin"
-export MCPANEL_ADMIN_PASSWORD="suaSenhaAqui"
+export MCPANEL_ADMIN_PASSWORD="MCPanel2026"
 
-# JWT secret (MUDE ISSO! Use algo aleatório)
-export MCPANEL_JWT_SECRET="mude-este-secret-para-algo-aleatorio-123"
+# JWT secret
+export MCPANEL_JWT_SECRET="mcpanel-jwt-gcp-vm-$(hostname)-2026-secret"
 
-# RCON (opcional - habilite no server.properties para ter TPS e lista de players confiável)
-export MCPANEL_RCON_PASSWORD="senhaDoRcon"
+# RCON
+export MCPANEL_RCON_PASSWORD="McPanel_Rcon2026"
 export MCPANEL_RCON_PORT="25575"
+
+# Auto-start do servidor Minecraft quando o painel iniciar (true/false)
+export MCPANEL_AUTO_START="false"
 
 # Porta do painel
 export MCPANEL_PORT="8080"

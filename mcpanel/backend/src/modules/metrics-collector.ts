@@ -1,8 +1,12 @@
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import si from 'systeminformation';
 import { Rcon } from 'rcon-client';
 import { config } from '../config.js';
 import { processManager } from './process-manager.js';
-import type { SystemMetrics, ProcessMetrics, PlayerInfo } from '../types/index.js';
+import type { SystemMetrics, ProcessMetrics, PlayerInfo, JvmMetrics } from '../types/index.js';
+
+const execFileAsync = promisify(execFile);
 
 // Cache para evitar chamadas excessivas ao systeminformation
 let cachedSystem: { data: SystemMetrics; timestamp: number } | null = null;
@@ -161,20 +165,50 @@ export async function getTps(): Promise<number> {
   }
 }
 
+export async function getJvmMetrics(): Promise<JvmMetrics> {
+  const info = processManager.getStatus();
+  if (!info.pid) {
+    return { heapUsedMb: 0, heapMaxMb: 0, heapPercent: 0, gcCount: 0, gcTimeMs: 0 };
+  }
+
+  try {
+    const { stdout } = await execFileAsync('jstat', ['-gc', String(info.pid)], { timeout: 5000 });
+    const lines = stdout.trim().split('\n');
+    if (lines.length < 2) throw new Error('unexpected jstat output');
+
+    const values = lines[1].trim().split(/\s+/).map(Number);
+    // S0C S1C S0U S1U EC EU OC OU MC MU CCSC CCSU YGC YGCT FGC FGCT CGC CGCT GCT
+    //  0   1   2   3  4  5  6  7  8  9  10   11   12  13   14  15   16  17   18
+    const heapUsedKb = values[2] + values[3] + values[5] + values[7]; // S0U+S1U+EU+OU
+    const heapMaxKb = values[0] + values[1] + values[4] + values[6]; // S0C+S1C+EC+OC
+    const heapUsedMb = Math.round(heapUsedKb / 1024);
+    const heapMaxMb = Math.round(heapMaxKb / 1024);
+    const heapPercent = heapMaxMb > 0 ? Math.round((heapUsedMb / heapMaxMb) * 1000) / 10 : 0;
+    const gcCount = values[12] + values[14]; // YGC + FGC
+    const gcTimeMs = Math.round((values[13] + values[15]) * 1000); // YGCT + FGCT in seconds -> ms
+
+    return { heapUsedMb, heapMaxMb, heapPercent, gcCount, gcTimeMs };
+  } catch {
+    return { heapUsedMb: 0, heapMaxMb: 0, heapPercent: 0, gcCount: 0, gcTimeMs: 0 };
+  }
+}
+
 export interface AllMetrics {
   system: SystemMetrics;
   process: ProcessMetrics;
+  jvm: JvmMetrics;
   players: PlayerInfo[];
   tps: number;
 }
 
 export async function getAllMetrics(): Promise<AllMetrics> {
-  const [system, process, players, tps] = await Promise.all([
+  const [system, process, jvm, players, tps] = await Promise.all([
     getSystemMetrics(),
     getProcessMetrics(),
+    getJvmMetrics(),
     getPlayers(),
     getTps(),
   ]);
 
-  return { system, process, players, tps };
+  return { system, process, jvm, players, tps };
 }

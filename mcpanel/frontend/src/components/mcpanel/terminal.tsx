@@ -83,13 +83,13 @@ export function Terminal({
           </Button>
         )}
       </CardHeader>
-      <CardContent className="flex flex-1 flex-col gap-3 pt-0">
+      <CardContent className="flex flex-1 flex-col gap-3 pt-0 min-h-0">
         {/* Log Output */}
         <div
           ref={scrollRef}
           className={cn(
-            "flex-1 overflow-y-auto rounded-lg bg-muted/30 p-4 font-mono text-sm",
-            compact ? "max-h-[300px]" : "min-h-[400px]"
+            "flex-1 overflow-y-auto rounded-lg bg-muted/30 p-4 font-mono text-sm min-h-0",
+            compact && "max-h-[300px]"
           )}
         >
           {logs.length === 0 ? (

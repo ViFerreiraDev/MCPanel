@@ -14,6 +14,8 @@ import { fileManagerPlugin } from './modules/file-manager.js';
 import { configEditorPlugin } from './modules/config-editor.js';
 import { backupRoutesPlugin } from './modules/backup-routes.js';
 import { scheduleBackups, setupPreRestartBackup } from './modules/backup-manager.js';
+import { processManager } from './modules/process-manager.js';
+import { settingsPlugin, getSetting } from './modules/settings.js';
 
 const fastify = Fastify({
   logger: true,
@@ -25,7 +27,7 @@ async function main() {
 
   // Plugins core
   await fastify.register(cors, {
-    origin: ['http://localhost:5173', 'http://localhost:3000'],
+    origin: true,
   });
 
   await fastify.register(jwt, {
@@ -49,6 +51,7 @@ async function main() {
   await fastify.register(fileManagerPlugin);
   await fastify.register(configEditorPlugin);
   await fastify.register(backupRoutesPlugin);
+  await fastify.register(settingsPlugin);
 
   // Inicializar backup schedule e hook de pre-restart
   scheduleBackups();
@@ -69,6 +72,17 @@ async function main() {
   try {
     await fastify.listen({ port: config.port, host: config.host });
     console.log(`MCPanel backend rodando em http://${config.host}:${config.port}`);
+
+    // Auto-start do servidor Minecraft (lê do banco de dados)
+    const autoStart = getSetting('autoStart', 'true');
+    if (autoStart === 'true') {
+      console.log('[MCPanel] Auto-start habilitado, iniciando servidor Minecraft...');
+      try {
+        processManager.start();
+      } catch (err) {
+        console.error('[MCPanel] Erro no auto-start:', err);
+      }
+    }
   } catch (err) {
     fastify.log.error(err);
     process.exit(1);

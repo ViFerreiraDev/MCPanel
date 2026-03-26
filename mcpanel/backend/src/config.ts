@@ -18,6 +18,7 @@ export interface PanelConfig {
   maxLogBuffer: number;
   metricsIntervalMs: number;
   backupDir: string;
+  autoStart: boolean;
 }
 
 function getJavaArgs(): string[] {
@@ -45,4 +46,5 @@ export const config: PanelConfig = {
   maxLogBuffer: parseInt(process.env.MCPANEL_MAX_LOG_BUFFER || '500', 10),
   metricsIntervalMs: parseInt(process.env.MCPANEL_METRICS_INTERVAL || '5000', 10),
   backupDir: process.env.MCPANEL_BACKUP_DIR || path.join(dataDir, 'backups'),
+  autoStart: process.env.MCPANEL_AUTO_START !== 'false',
 };
