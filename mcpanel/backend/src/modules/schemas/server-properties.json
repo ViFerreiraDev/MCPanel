@@ -1,0 +1,176 @@
+[
+  {
+    "key": "motd",
+    "label": "Mensagem do servidor",
+    "description": "Texto exibido na lista de servidores do cliente.",
+    "type": "string",
+    "default": "A Minecraft Server",
+    "requiresRestart": false
+  },
+  {
+    "key": "gamemode",
+    "label": "Modo de jogo padrão",
+    "description": "Modo de jogo para novos jogadores que entram no servidor.",
+    "type": "select",
+    "default": "survival",
+    "options": ["survival", "creative", "adventure", "spectator"],
+    "requiresRestart": false
+  },
+  {
+    "key": "difficulty",
+    "label": "Dificuldade",
+    "description": "Nível de dificuldade do mundo.",
+    "type": "select",
+    "default": "normal",
+    "options": ["peaceful", "easy", "normal", "hard"],
+    "requiresRestart": false
+  },
+  {
+    "key": "max-players",
+    "label": "Máximo de jogadores",
+    "description": "Limite de jogadores simultâneos no servidor.",
+    "type": "number",
+    "default": 20,
+    "min": 1,
+    "max": 200,
+    "requiresRestart": true
+  },
+  {
+    "key": "view-distance",
+    "label": "Distância de visualização",
+    "description": "Quantidade de chunks carregados ao redor do jogador. Valores altos consomem mais RAM.",
+    "type": "number",
+    "default": 10,
+    "min": 2,
+    "max": 32,
+    "requiresRestart": true
+  },
+  {
+    "key": "simulation-distance",
+    "label": "Distância de simulação",
+    "description": "Quantidade de chunks com entidades ativas ao redor do jogador.",
+    "type": "number",
+    "default": 10,
+    "min": 2,
+    "max": 32,
+    "requiresRestart": true
+  },
+  {
+    "key": "pvp",
+    "label": "PvP ativado",
+    "description": "Permite que jogadores causem dano uns aos outros.",
+    "type": "boolean",
+    "default": true,
+    "requiresRestart": false
+  },
+  {
+    "key": "online-mode",
+    "label": "Modo online",
+    "description": "Verifica contas Mojang/Microsoft. Desativar permite jogadores piratas.",
+    "type": "boolean",
+    "default": true,
+    "requiresRestart": true
+  },
+  {
+    "key": "white-list",
+    "label": "Whitelist ativa",
+    "description": "Apenas jogadores na whitelist podem entrar.",
+    "type": "boolean",
+    "default": false,
+    "requiresRestart": false
+  },
+  {
+    "key": "spawn-protection",
+    "label": "Proteção de spawn",
+    "description": "Raio (em blocos) de proteção ao redor do spawn. 0 desativa.",
+    "type": "number",
+    "default": 16,
+    "min": 0,
+    "max": 256,
+    "requiresRestart": false
+  },
+  {
+    "key": "enable-command-block",
+    "label": "Command blocks",
+    "description": "Habilita o uso de command blocks no servidor.",
+    "type": "boolean",
+    "default": false,
+    "requiresRestart": true
+  },
+  {
+    "key": "allow-flight",
+    "label": "Permitir voo",
+    "description": "Se desativado, jogadores voando (sem criativo) são expulsos.",
+    "type": "boolean",
+    "default": false,
+    "requiresRestart": false
+  },
+  {
+    "key": "server-port",
+    "label": "Porta do servidor",
+    "description": "Porta TCP na qual o servidor escuta conexões.",
+    "type": "number",
+    "default": 25565,
+    "min": 1,
+    "max": 65535,
+    "requiresRestart": true
+  },
+  {
+    "key": "enable-rcon",
+    "label": "RCON habilitado",
+    "description": "Habilita o Remote Console para comandos remotos.",
+    "type": "boolean",
+    "default": false,
+    "requiresRestart": true
+  },
+  {
+    "key": "rcon.port",
+    "label": "Porta RCON",
+    "description": "Porta TCP do RCON.",
+    "type": "number",
+    "default": 25575,
+    "min": 1,
+    "max": 65535,
+    "requiresRestart": true
+  },
+  {
+    "key": "level-name",
+    "label": "Nome do mundo",
+    "description": "Nome da pasta do mundo. Alterar cria/carrega um mundo diferente.",
+    "type": "string",
+    "default": "world",
+    "requiresRestart": true
+  },
+  {
+    "key": "level-seed",
+    "label": "Seed do mundo",
+    "description": "Seed usado para gerar o mundo. Vazio = aleatório.",
+    "type": "string",
+    "default": "",
+    "requiresRestart": true
+  },
+  {
+    "key": "hardcore",
+    "label": "Modo hardcore",
+    "description": "Jogadores são banidos ao morrer.",
+    "type": "boolean",
+    "default": false,
+    "requiresRestart": true
+  },
+  {
+    "key": "spawn-monsters",
+    "label": "Spawn de monstros",
+    "description": "Habilita o spawn de monstros hostis.",
+    "type": "boolean",
+    "default": true,
+    "requiresRestart": false
+  },
+  {
+    "key": "spawn-animals",
+    "label": "Spawn de animais",
+    "description": "Habilita o spawn de animais pacíficos.",
+    "type": "boolean",
+    "default": true,
+    "requiresRestart": false
+  }
+]

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+data/mcpanel.db
+data/mcpanel.db-shm
+data/mcpanel.db-wal
+data/backups/*.zip
+*.log
+.env
+.env.*
+.vite/
